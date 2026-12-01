@@ -6,7 +6,7 @@ import { FormEvent, useState } from "react";
 import { ArrowLeft, ArrowRight, Link2, LoaderCircle } from "lucide-react";
 import ThemeToggle from "@/components/ThemeToggle";
 import EcosystemFooter from "@/components/EcosystemFooter";
-import { getSupabase, getSupabaseKey } from "@/lib/supabase";
+import { getSupabase } from "@/lib/supabase";
 
 export default function AuthForm({ mode }: { mode: "login" | "signup" }) {
   const [identity, setIdentity] = useState("");
@@ -38,19 +38,28 @@ export default function AuthForm({ mode }: { mode: "login" | "signup" }) {
     setBusy(true);
     try {
       if (signup) {
-        const response = await fetch(`${process.env.NEXT_PUBLIC_SUPABASE_URL}/functions/v1/auth-signup`, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            apikey: getSupabaseKey() || "",
-          },
-          body: JSON.stringify({ email, username, password, display_name: displayName.trim() || username }),
+        const display_name = displayName.trim() || username;
+        const { data, error: signupError } = await supabase.auth.signUp({
+          email,
+          password,
+          options: { data: { display_name, username } },
         });
-        const result = await response.json();
-        if (!response.ok) throw new Error(result.error || "Could not create your account.");
+        if (signupError) throw signupError;
+        if (!data.user) throw new Error("Supabase did not return a user for this signup.");
+        if (!data.session) {
+          throw new Error("Your account was created, but email confirmation is enabled. Disable Confirm email in Supabase Auth to continue, especially for username-only accounts.");
+        }
+        const { error: profileError } = await supabase.from("profiles").upsert({
+          id: data.user.id,
+          username,
+          display_name,
+          email: isEmail ? email : null,
+        }, { onConflict: "id" });
+        if (profileError) throw profileError;
+      } else {
+        const { error: authError } = await supabase.auth.signInWithPassword({ email, password });
+        if (authError) throw authError;
       }
-      const { error: authError } = await supabase.auth.signInWithPassword({ email, password });
-      if (authError) throw authError;
       router.push("/dashboard");
       router.refresh();
     } catch (reason) {

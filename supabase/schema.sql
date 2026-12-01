@@ -229,6 +229,8 @@ alter table public.link_payments enable row level security;
 
 drop policy if exists "Public profiles are readable" on public.profiles;
 create policy "Public profiles are readable" on public.profiles for select using (true);
+drop policy if exists "Owners insert their profile" on public.profiles;
+create policy "Owners insert their profile" on public.profiles for insert to authenticated with check (auth.uid() = id);
 drop policy if exists "Owners update their profile" on public.profiles;
 create policy "Owners update their profile" on public.profiles for update to authenticated using (auth.uid() = id) with check (auth.uid() = id);
 
@@ -263,7 +265,8 @@ grant execute on function public.apply_verified_link_payment(uuid, text, text, i
 
 revoke all on public.profiles, public.bio_links, public.short_links, public.link_clicks, public.profile_views, public.link_payments from anon, authenticated;
 grant select on public.profiles, public.bio_links to anon, authenticated;
-grant update (display_name, bio, avatar_url, phone, email, theme) on public.profiles to authenticated;
+grant insert (id, username, display_name, email) on public.profiles to authenticated;
+grant update (id, username, display_name, bio, avatar_url, phone, email, theme) on public.profiles to authenticated;
 grant delete on public.bio_links, public.short_links to authenticated;
 grant select on public.short_links, public.link_clicks, public.profile_views, public.link_payments to authenticated;
 grant insert (profile_id, title, url, icon, highlight, is_active, sort_order) on public.bio_links to authenticated;

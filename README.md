@@ -7,8 +7,8 @@ Ziza Link is a Next.js App Router application for public bio pages, tracked shor
 1. Install Node.js 22.12 or newer, then run `npm install`.
 2. Create a Supabase project and run [`supabase/schema.sql`](./supabase/schema.sql) in its SQL editor.
 3. Copy `.env.example` to `.env.local` and set `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (or the legacy `NEXT_PUBLIC_SUPABASE_ANON_KEY`), and `NEXT_PUBLIC_SITE_URL`.
-4. Deploy the `auth-signup` and `verify-paystack` Supabase Edge Functions (`supabase functions deploy auth-signup --no-verify-jwt`; `supabase functions deploy verify-paystack`). Set `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, and `PAYSTACK_SECRET_KEY` as Edge Function secrets. Never expose the Paystack secret or Supabase service-role key in the browser.
-5. Set the Supabase Auth URL configuration to your deployed site. The `auth-signup` function creates accounts with email confirmation already completed, including username-only accounts (`username@login.ziza.invalid`).
+4. Deploy the `verify-paystack` Supabase Edge Function with `supabase functions deploy verify-paystack`. Set `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, and `PAYSTACK_SECRET_KEY` as Edge Function secrets. Never expose the Paystack secret or Supabase service-role key in the browser.
+5. Set the Supabase Auth URL configuration to your deployed site and disable email confirmation for this direct-signup flow. Username-only accounts use `username@login.ziza.invalid`, which cannot receive confirmation email.
 6. Run `npm run dev`, then open `http://localhost:3000`. `npm run build` makes a production build.
 
 The Paystack public key in the upgrade modal is intentionally a browser key. Set `NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY` to override it. Add a contact email to your profile before payment; the Edge Function verifies the transaction, account metadata, amount, and receipt email with Paystack before granting Pro.
