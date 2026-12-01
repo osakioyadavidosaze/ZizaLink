@@ -2,7 +2,7 @@
 
 import { Check, Crown, LoaderCircle, X } from "lucide-react";
 import { useEffect, useState } from "react";
-import { getSupabase, getSupabaseKey } from "@/lib/supabase";
+import { getSupabase, getSupabaseConfig, getSupabaseKey } from "@/lib/supabase";
 
 declare global {
   interface Window {
@@ -57,7 +57,8 @@ export default function UpgradeLinkProModal({ open, onClose, onUpgraded, custome
       callback: async () => {
         try {
           const { data: sessionData } = await supabase.auth.getSession();
-          const response = await fetch(`${process.env.NEXT_PUBLIC_SUPABASE_URL}/functions/v1/verify-paystack`, {
+          const { url } = getSupabaseConfig();
+          const response = await fetch(`${url}/functions/v1/verify-paystack`, {
             method: "POST",
             headers: {
               "Content-Type": "application/json",

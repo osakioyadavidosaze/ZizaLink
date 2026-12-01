@@ -1,13 +1,11 @@
 import { createClient } from "@supabase/supabase-js";
 import { NextResponse } from "next/server";
-import { getSupabaseKey } from "@/lib/supabase";
+import { getSupabaseConfig } from "@/lib/supabase";
 
 export async function GET(request: Request) {
   const code = new URL(request.url).searchParams.get("code")?.trim();
   if (!code) return NextResponse.json({ error: "A short-link code is required." }, { status: 400 });
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = getSupabaseKey();
-  if (!url || !key) return NextResponse.json({ error: "Short links are not configured." }, { status: 503 });
+  const { url, key } = getSupabaseConfig();
   const supabase = createClient(url, key);
   const userAgent = request.headers.get("user-agent") || "";
   const { data: destination, error } = await supabase.rpc("increment_link_click", {
