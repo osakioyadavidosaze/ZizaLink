@@ -19,11 +19,13 @@ export function getSupabaseKey(): string {
   return getSupabaseConfig().key;
 }
 
-export function getSupabaseClient(): SupabaseClient {
+export function getSupabase(): SupabaseClient {
   const { url, key } = getSupabaseConfig();
   if (!client) client = createClient(url, key);
   return client;
 }
+
+export const getSupabaseClient = getSupabase;
 
 export const SITE_URL =
   process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") ||
