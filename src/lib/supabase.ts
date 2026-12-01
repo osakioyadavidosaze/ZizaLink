@@ -1,6 +1,6 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
-const REAL_URL = "https://supabase.co";
+const REAL_URL = "https://fawmdqplsdmctlpckgyc.supabase.co";
 const REAL_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZhd21kcXBsc2RtY3RscGNrZ3ljIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxNDc3MjIsImV4cCI6MjExMTcyMzcyMn0.k68KK5HjV9wUTbSwNjcEDXnCs1jcAtZJTCcAaey4IV8";
 
 let client: SupabaseClient | null = null;
