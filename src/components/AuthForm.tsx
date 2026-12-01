@@ -6,7 +6,7 @@ import { FormEvent, useState } from "react";
 import { ArrowLeft, ArrowRight, Link2, LoaderCircle } from "lucide-react";
 import ThemeToggle from "@/components/ThemeToggle";
 import EcosystemFooter from "@/components/EcosystemFooter";
-import { getSupabase } from "@/lib/supabase";
+import { getSupabase, getSupabaseKey } from "@/lib/supabase";
 
 export default function AuthForm({ mode }: { mode: "login" | "signup" }) {
   const [identity, setIdentity] = useState("");
@@ -22,7 +22,7 @@ export default function AuthForm({ mode }: { mode: "login" | "signup" }) {
     setError("");
     const supabase = getSupabase();
     if (!supabase) {
-      setError("Connect Supabase first: add the project URL and anon key to your environment.");
+      setError("Connect Supabase first: add the project URL and publishable key to your environment.");
       return;
     }
     const normalized = identity.trim().toLowerCase();
@@ -42,7 +42,7 @@ export default function AuthForm({ mode }: { mode: "login" | "signup" }) {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
-            apikey: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "",
+            apikey: getSupabaseKey() || "",
           },
           body: JSON.stringify({ email, username, password, display_name: displayName.trim() || username }),
         });

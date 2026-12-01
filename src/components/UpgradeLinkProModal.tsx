@@ -2,7 +2,7 @@
 
 import { Check, Crown, LoaderCircle, X } from "lucide-react";
 import { useEffect, useState } from "react";
-import { getSupabase } from "@/lib/supabase";
+import { getSupabase, getSupabaseKey } from "@/lib/supabase";
 
 declare global {
   interface Window {
@@ -61,7 +61,7 @@ export default function UpgradeLinkProModal({ open, onClose, onUpgraded, custome
             method: "POST",
             headers: {
               "Content-Type": "application/json",
-              apikey: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "",
+              apikey: getSupabaseKey() || "",
               Authorization: `Bearer ${sessionData.session?.access_token || ""}`,
             },
             body: JSON.stringify({ reference, plan }),

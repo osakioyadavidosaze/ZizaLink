@@ -2,13 +2,14 @@ import { createClient } from "@supabase/supabase-js";
 import { notFound } from "next/navigation";
 import PublicProfile from "@/components/PublicProfile";
 import type { BioLink, Profile } from "@/lib/types";
+import { getSupabaseKey } from "@/lib/supabase";
 
 export const dynamic = "force-dynamic";
 
 export default async function PublicProfilePage({ params }: { params: Promise<{ username: string }> }) {
   const { username } = await params;
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  const key = getSupabaseKey();
   if (!url || !key) {
     return <main className="grid min-h-screen place-items-center px-5 text-center"><div className="glass card max-w-md"><h1 className="text-xl font-semibold">Profile unavailable</h1><p className="mt-2 text-sm muted">The profile service is not configured yet.</p></div></main>;
   }

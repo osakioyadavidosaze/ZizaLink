@@ -37,7 +37,7 @@ export default function Dashboard() {
 
   async function load() {
     setError("");
-    if (!supabase) { setError("Add your Supabase URL and anon key to .env.local to connect the dashboard."); setLoading(false); return; }
+    if (!supabase) { setError("Add your Supabase URL and publishable key to .env.local to connect the dashboard."); setLoading(false); return; }
     const { data: { user }, error: authError } = await supabase.auth.getUser();
     if (authError || !user) { setSignedOut(true); setLoading(false); return; }
     const [profileResult, linkResult, shortResult, viewResult, clickResult] = await Promise.all([
