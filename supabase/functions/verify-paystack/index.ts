@@ -24,7 +24,8 @@ Deno.serve(async (request: Request) => {
   const { data: { user }, error: authError } = await admin.auth.getUser(token);
   if (authError || !user) return respond({ error: "Your session is invalid or expired." }, 401);
   const { data: profile, error: profileError } = await admin.from("profiles").select("email").eq("id", user.id).single();
-  if (profileError || !profile?.email) return respond({ error: "Add a contact email to your profile before upgrading." }, 400);
+  if (profileError) return respond({ error: "Could not load your profile for payment verification." }, 400);
+  const receiptEmail = profile.email || user.email || "pro@zizalink.app";
 
   let input: { reference?: string; plan?: string };
   try { input = await request.json(); } catch { return respond({ error: "Invalid request body." }, 400); }
@@ -46,7 +47,7 @@ Deno.serve(async (request: Request) => {
   const metadataPlan = transaction?.metadata?.plan;
   if (metadataUser !== user.id) return respond({ error: "This payment belongs to a different account." }, 403);
   if (metadataPlan && metadataPlan !== plan) return respond({ error: "Payment plan does not match." }, 400);
-  if (transaction?.customer?.email?.toLowerCase() !== profile.email.toLowerCase()) {
+  if (transaction?.customer?.email?.toLowerCase() !== receiptEmail.toLowerCase()) {
     return respond({ error: "The Paystack receipt email does not match your profile contact email." }, 403);
   }
 

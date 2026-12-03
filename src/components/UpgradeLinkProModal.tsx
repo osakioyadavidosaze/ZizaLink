@@ -38,47 +38,58 @@ export default function UpgradeLinkProModal({ open, onClose, onUpgraded, custome
       setMessage(!supabase ? "Supabase is not configured." : "Payment is loading. Try again in a moment.");
       return;
     }
-    const { data: { user }, error } = await supabase.auth.getUser();
-    const receiptEmail = customerEmail || (user?.email?.endsWith("@login.ziza.invalid") ? "" : user?.email);
-    if (error || !user || !receiptEmail) {
-      setMessage("Add a contact email to your profile before upgrading. Paystack needs it for your receipt.");
-      return;
-    }
     setBusy(true);
     setMessage("");
-    const reference = `zizalink_${user.id}_${Date.now()}`;
-    window.PaystackPop.setup({
-      key: process.env.NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY || "pk_live_00739a786949d26ae21d52a34cc729c6da82c801",
-      email: receiptEmail,
-      amount: plans.find((item) => item.id === plan)!.price * 100,
-      currency: "NGN",
-      ref: reference,
-      metadata: { user_id: user.id, plan },
-      callback: async () => {
-        try {
-          const { data: sessionData } = await supabase.auth.getSession();
-          const { url } = getSupabaseConfig();
-          const response = await fetch(`${url}/functions/v1/verify-paystack`, {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              apikey: getSupabaseKey() || "",
-              Authorization: `Bearer ${sessionData.session?.access_token || ""}`,
-            },
-            body: JSON.stringify({ reference, plan }),
-          });
-          const result = await response.json();
-          if (!response.ok) throw new Error(result.error || "Payment verification failed.");
-          onUpgraded();
-          onClose();
-        } catch (reason) {
-          setMessage(reason instanceof Error ? reason.message : "Could not verify payment.");
-        } finally {
-          setBusy(false);
-        }
-      },
-      onClose: () => setBusy(false),
-    }).openIframe();
+
+    try {
+      const { data: { user }, error } = await supabase.auth.getUser();
+      if (error) throw error;
+      if (!user) throw new Error("Sign in before upgrading.");
+
+      const selectedPlan = plan;
+      const receiptEmail = customerEmail || user.email || "pro@zizalink.app";
+      const reference = `zizalink_${user.id}_${Date.now()}`;
+      window.PaystackPop.setup({
+        key: process.env.NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY || "pk_live_00739a786949d26ae21d52a34cc729c6da82c801",
+        email: receiptEmail,
+        amount: plans.find((item) => item.id === selectedPlan)!.price * 100,
+        currency: "NGN",
+        ref: reference,
+        metadata: { user_id: user.id, plan: selectedPlan },
+        callback: function(response: { reference: string }) {
+          void completePayment(response.reference, selectedPlan);
+        },
+        onClose: () => setBusy(false),
+      }).openIframe();
+    } catch (reason) {
+      setMessage(reason instanceof Error ? reason.message : "Could not start payment.");
+      setBusy(false);
+    }
+  }
+
+  async function completePayment(reference: string, selectedPlan: typeof plan) {
+    try {
+      const supabase = getSupabase();
+      const { data: sessionData } = await supabase.auth.getSession();
+      const { url } = getSupabaseConfig();
+      const response = await fetch(`${url}/functions/v1/verify-paystack`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          apikey: getSupabaseKey(),
+          Authorization: `Bearer ${sessionData.session?.access_token || ""}`,
+        },
+        body: JSON.stringify({ reference, plan: selectedPlan }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Payment verification failed.");
+      onUpgraded();
+      onClose();
+    } catch (reason) {
+      setMessage(reason instanceof Error ? reason.message : "Could not verify payment.");
+    } finally {
+      setBusy(false);
+    }
   }
 
   return (
