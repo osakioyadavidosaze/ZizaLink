@@ -1,0 +1,14 @@
+{
+  "appId": "com.zizalink.app",
+  "appName": "Ziza Link",
+  "webDir": "out",
+  "backgroundColor": "#09090b",
+  "server": {
+    "url": "https://ziza-link.vercel.app",
+    "cleartext": false
+  },
+  "android": {
+    "allowMixedContent": true,
+    "webContentsDebuggingEnabled": true
+  }
+}

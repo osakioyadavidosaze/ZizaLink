@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "description": "Link-in-bio and smart URL shortener in the Ziza Ecosystem.",
-  "main": "electron/main.cjs",
+  "main": "electron/main.js",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -23,15 +23,15 @@
     "react-dom": "^19.0.0"
   },
   "devDependencies": {
-    "autoprefixer": "^10.4.20",
-    "@capacitor/android": "^7.0.1",
-    "@capacitor/cli": "^7.0.1",
-    "@capacitor/core": "^7.0.1",
+    "@capacitor/android": "^7.6.11",
+    "@capacitor/cli": "^7.6.11",
+    "@capacitor/core": "^7.6.11",
     "@types/node": "^22.10.5",
     "@types/qrcode": "^1.5.5",
     "@types/react": "^19.0.3",
     "@types/react-dom": "^19.0.2",
-    "electron": "^45.5.0",
+    "autoprefixer": "^10.4.20",
+    "electron": "^45.6.0",
     "electron-builder": "^26.18.0",
     "tailwindcss": "^3.4.17",
     "typescript": "^5.7.2"
@@ -40,8 +40,11 @@
     "postcss": "^8.5.34"
   },
   "build": {
-    "appId": "com.zizalink.desktop",
+    "appId": "com.zizalink.app",
     "productName": "Ziza Link",
+    "directories": {
+      "output": "dist-link"
+    },
     "files": [
       "package.json",
       "electron/**/*"

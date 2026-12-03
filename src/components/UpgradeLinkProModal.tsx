@@ -11,6 +11,9 @@ declare global {
 }
 
 type Props = { open: boolean; onClose: () => void; onUpgraded: () => void; customerEmail?: string | null };
+const isValidReceiptEmail = (email?: string | null): email is string =>
+  !!email && /^[^\s@]+@[^\s@]+\.(com|net|org|ng|io|co|app|dev|me|ai|uk|ca)$/i.test(email);
+
 const plans = [
   { id: "monthly", name: "Monthly", price: 1500, description: "30 days of Pro access" },
   { id: "lifetime", name: "Lifetime", price: 8000, description: "One payment, forever" },
@@ -47,7 +50,11 @@ export default function UpgradeLinkProModal({ open, onClose, onUpgraded, custome
       if (!user) throw new Error("Sign in before upgrading.");
 
       const selectedPlan = plan;
-      const receiptEmail = customerEmail || user.email || "pro@zizalink.app";
+      const receiptEmail = isValidReceiptEmail(customerEmail)
+        ? customerEmail
+        : isValidReceiptEmail(user.email)
+          ? user.email
+          : "billing@zizalink.app";
       const reference = `zizalink_${user.id}_${Date.now()}`;
       window.PaystackPop.setup({
         key: process.env.NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY || "pk_live_00739a786949d26ae21d52a34cc729c6da82c801",

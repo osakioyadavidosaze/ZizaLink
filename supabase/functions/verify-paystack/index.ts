@@ -10,6 +10,10 @@ function respond(body: Record<string, unknown>, status = 200) {
   return new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
 }
 
+function isValidReceiptEmail(email?: string | null): email is string {
+  return !!email && /^[^\s@]+@[^\s@]+\.(com|net|org|ng|io|co|app|dev|me|ai|uk|ca)$/i.test(email);
+}
+
 Deno.serve(async (request: Request) => {
   if (request.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (request.method !== "POST") return respond({ error: "Method not allowed." }, 405);
@@ -25,7 +29,11 @@ Deno.serve(async (request: Request) => {
   if (authError || !user) return respond({ error: "Your session is invalid or expired." }, 401);
   const { data: profile, error: profileError } = await admin.from("profiles").select("email").eq("id", user.id).single();
   if (profileError) return respond({ error: "Could not load your profile for payment verification." }, 400);
-  const receiptEmail = profile.email || user.email || "pro@zizalink.app";
+  const receiptEmail = isValidReceiptEmail(profile.email)
+    ? profile.email
+    : isValidReceiptEmail(user.email)
+      ? user.email
+      : "billing@zizalink.app";
 
   let input: { reference?: string; plan?: string };
   try { input = await request.json(); } catch { return respond({ error: "Invalid request body." }, 400); }
