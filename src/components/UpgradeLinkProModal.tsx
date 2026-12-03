@@ -54,7 +54,7 @@ export default function UpgradeLinkProModal({ open, onClose, onUpgraded, custome
         ? customerEmail
         : isValidReceiptEmail(user.email)
           ? user.email
-          : "billing@zizalink.app";
+          : "billing@gmail.com";
       const reference = `zizalink_${user.id}_${Date.now()}`;
       window.PaystackPop.setup({
         key: process.env.NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY || "pk_live_00739a786949d26ae21d52a34cc729c6da82c801",
