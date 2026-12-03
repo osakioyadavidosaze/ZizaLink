@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import type { CSSProperties, MouseEvent } from "react";
 import { getSupabase, SITE_URL } from "@/lib/supabase";
 import { isPro, type BioLink, type Profile } from "@/lib/types";
+import { ZIZAAPP_URL } from "@/lib/zizaapp";
 import ProfileQR from "@/components/ProfileQR";
 import ThemeToggle from "@/components/ThemeToggle";
 
@@ -13,6 +14,8 @@ export default function PublicProfile({ profile, links }: { profile: Profile; li
   const activeLinks = links.filter((link) => link.is_active);
   const verified = isPro(profile);
   const accent = profile.theme === "gold" && verified ? "#fbbf24" : profile.theme === "emerald" && verified ? "#34d399" : "#a78bfa";
+  const zizaAppUrl = new URL(ZIZAAPP_URL);
+  zizaAppUrl.searchParams.set("handle", profile.username);
 
   useEffect(() => {
     const supabase = getSupabase();
@@ -49,7 +52,7 @@ export default function PublicProfile({ profile, links }: { profile: Profile; li
           {profile.bio && <p className="mx-auto mt-4 max-w-md whitespace-pre-wrap text-sm leading-6 muted">{profile.bio}</p>}
           <div className="mt-5 flex flex-wrap justify-center gap-2">
             <a className="button-secondary !py-2.5 text-sm" href={`/${encodeURIComponent(profile.username)}/contact`}><ContactRound size={16} /> Save contact</a>
-            <a className="button-secondary !py-2.5 text-sm" href={`https://ziza.app/chat?username=${encodeURIComponent(profile.username)}`} target="_blank" rel="noreferrer"><MessageCircle size={16} /> Chat on ZizaApp</a>
+            <a className="button-secondary !py-2.5 text-sm" href={zizaAppUrl.toString()} target="_blank" rel="noreferrer"><MessageCircle size={16} /> Chat on ZizaApp</a>
           </div>
         </div>
         <div className="mt-7 space-y-3">

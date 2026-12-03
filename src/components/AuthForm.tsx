@@ -7,6 +7,7 @@ import { ArrowLeft, ArrowRight, Link2, LoaderCircle } from "lucide-react";
 import ThemeToggle from "@/components/ThemeToggle";
 import EcosystemFooter from "@/components/EcosystemFooter";
 import { getSupabase } from "@/lib/supabase";
+import { ZIZAAPP_URL } from "@/lib/zizaapp";
 
 export default function AuthForm({ mode }: { mode: "login" | "signup" }) {
   const [identity, setIdentity] = useState("");
@@ -76,7 +77,7 @@ export default function AuthForm({ mode }: { mode: "login" | "signup" }) {
         <ThemeToggle />
       </header>
       <section className="my-auto grid flex-1 items-center gap-12 py-14 md:grid-cols-2">
-        <div className="hidden md:block"><div className="mb-5 text-sm font-medium text-violet-300">PART OF THE ZIZA ECOSYSTEM</div><h1 className="max-w-lg text-5xl font-bold leading-tight">Your whole world, <span className="gradient-text">one link away.</span></h1><p className="mt-5 max-w-md leading-7 muted">One identity for your links, your community, and your digital life.</p><div className="mt-7 flex gap-3 text-sm"><a className="button-secondary" href="https://ziza.app" target="_blank" rel="noreferrer">Explore ZizaApp</a><a className="button-secondary" href="https://zizavault.com" target="_blank" rel="noreferrer">Explore Ziza Vault</a></div></div>
+        <div className="hidden md:block"><div className="mb-5 text-sm font-medium text-violet-300">PART OF THE ZIZA ECOSYSTEM</div><h1 className="max-w-lg text-5xl font-bold leading-tight">Your whole world, <span className="gradient-text">one link away.</span></h1><p className="mt-5 max-w-md leading-7 muted">One identity for your links, your community, and your digital life.</p><div className="mt-7 flex gap-3 text-sm"><a className="button-secondary" href={ZIZAAPP_URL} target="_blank" rel="noreferrer">Explore ZizaApp</a><a className="button-secondary" href="https://zizavault.com" target="_blank" rel="noreferrer">Explore Ziza Vault</a></div></div>
         <div className="glass card mx-auto w-full max-w-md p-7 sm:p-9">
           <Link className="mb-7 inline-flex items-center gap-2 text-sm muted hover:text-white" href="/"><ArrowLeft size={16} /> Back home</Link>
           <h2 className="text-3xl font-bold">{signup ? "Create your account" : "Welcome back"}</h2>
